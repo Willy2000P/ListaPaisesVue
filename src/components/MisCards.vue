@@ -1,121 +1,126 @@
 <template>
-    <div class="contenedor">
+  <div class="contenedor">
+    
+    <header>
+      <h2>Lista de Países ({{ paises.length }}/10)</h2>
+    </header>
 
-        <div v-for="pais in paises" :key="pais.id" class="carta">
-            <img :src="require(`@/assets/${pais.url}`)" alt="" class="imagen-contenedor">
-            <div @click="mostrarPais(pais.nombre)" class="nombre-contenedor">{{ pais.nombre }}</div>
-            <div v-if="pais.habitantes > tazaHabitantesMinima" class="habitantes-contenedor verde">{{ pais.habitantes }}</div>
-            <div v-else class="habitantes-contenedor rojo">{{ pais.habitantes }}</div>
-        </div>
+    <section class="acciones">
+      <button @click="agregarPais" :disabled="paises.length >= 10">
+        Agregar País
+      </button>
+    </section>
 
-      
-    </div>
+  
+    <main>
+      <ul>
+        <li v-for="(pais, index) in paises" :key="index">
+          <img
+            v-if="pais.imagen"
+            :src="pais.imagen"
+            :alt="pais.nombre"
+            width="80"
+          />
+          {{ pais.nombre }} - {{ pais.habitantes.toLocaleString("es-ES") }} habitantes
+        </li>
+      </ul>
+    </main>
+
+    
+    <footer>
+      <p v-if="paises.length === 0">No hay países en la lista.</p>
+      <p v-if="paises.length >= 10" style="color: red;">
+        Solo puedes agregar hasta 10 países.
+      </p>
+    </footer>
+  </div>
 </template>
 
 <script>
 export default {
-    name: 'MiCards',
-
-    //   Aquí inicializo mis variables
-    data() {
-        return {
-            tazaHabitantesMinima: 10000000,
-            paises: [
-                {
-                    id: 1,
-                    nombre: "NORUEGA",
-                    url: "paisaje-1.png",
-                    habitantes: 9567890
-                },
-                {
-                    id: 2,
-                    nombre: "DINAMARCA",
-                    url: "paisaje-2.jpg",
-                    habitantes: 11567890
-                },
-                {
-                    id: 3,
-                    nombre: "CANADA",
-                    url: "paisaje-3.jpg",
-                    habitantes: 16590890
-                },
-            ]
-        }
+  name: "MisCards",
+  data() {
+    return {
+      paises: [
+        { nombre: "México", habitantes: 126000000, imagen: require("../assets/paisaje-1.png") },
+        { nombre: "Argentina", habitantes: 45000000, imagen: require("../assets/paisaje-2.jpg") },
+        { nombre: "Noruega", habitantes: 5400000, imagen: require("../assets/auroras.jpg") },
+        { nombre: "Estados Unidos", habitantes: 331000000, imagen: require("../assets/estadosunidos.jpg") },
+        { nombre: "Perú", habitantes: 33000000, imagen: require("../assets/machupichu.jpg") },
+        { nombre: "China", habitantes: 1400000000, imagen: require("../assets/muralla.jpg") },
+        { nombre: "Suiza", habitantes: 8700000, imagen: require("../assets/Suiza.jpg") },
+        { nombre: "Italia", habitantes: 60000000, imagen: require("../assets/roma.jpg") },
+        { nombre: "Colombia", habitantes: 51000000, imagen: require("../assets/paisaje-3.jpg") },
+        { nombre: "Rusia", habitantes: 146000000, imagen: require("../assets/rusia.jpg") },
+      ],
+      imagenesNuevas: [
+        require("../assets/machupichu.jpg"),
+        require("../assets/rusia.jpg"),
+        require("../assets/muralla.jpg"),
+        require("../assets/roma.jpg"),
+        require("../assets/auroras.jpg"),
+        require("../assets/estadosunidos.jpg"),
+        require("../assets/torre.jpg"),
+        require("../assets/Suiza.jpg"),
+      ],
+      imagenIndex: 0,
+    };
+  },
+  methods: {
+    agregarPais() {
+      if (this.paises.length < 10) {
+        const imagen =
+          this.imagenesNuevas[this.imagenIndex % this.imagenesNuevas.length];
+        this.paises.push({
+          nombre: "Nuevo País " + (this.paises.length + 1),
+          habitantes: Math.floor(Math.random() * 100000000) + 1000000,
+          imagen: imagen,
+        });
+        this.imagenIndex++;
+      }
     },
-
-    //Aquí van las funciones
-    methods: {
-        mostrarPais(pais) {
-            alert("CLIC EN EL PAIS " + pais);
-            // alert("HOLA " + this.nombre);
-        }
-    },
-
-    //INICIALIZADOR
-    created() {
-        // this.hola();
-    }
-}
+  },
+};
 </script>
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
+<style scoped>
 .contenedor {
-    display: flex;
-    flex-direction: row;
-    gap: 1rem;
-    height: 300px;
+  max-width: 600px;
+  margin: auto;
+  padding: 1rem;
 }
 
-.carta {
-    width: 100%;
-    height: 100%;
-    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
-    border-radius: 5% 5% 0 0;
+ul {
+  list-style: none;
+  padding: 0;
 }
 
-.imagen-contenedor {
-    width: 100%;
-    height: 80%;
-    margin: 0;
-    object-fit: cover;
-    object-position: center center;
-    border-radius: 5% 5% 0 0;
+li {
+  margin-bottom: 1rem;
+  background: #f0f0f0;
+  padding: 0.5rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 
-.imagen-contenedor:hover {
-    background-image: rgba(0, 0, 0, 0.6);
-    cursor: pointer;
+button {
+  margin-bottom: 1rem;
+  background: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 0.3rem 0.8rem;
+  cursor: pointer;
 }
 
-.nombre-contenedor {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 10%;
-    background-color: darkgreen;
-    color: white;
-    cursor: pointer;
+button:disabled {
+  background: #bdbdbd;
+  cursor: not-allowed;
 }
 
-.habitantes-contenedor {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 10%;
-    color: white;
-}
-
-.verde{
-    background-color: rgb(0, 69, 0);
-}
-
-.rojo{
-     background-color: rgb(241, 5, 5);
+button:hover:enabled {
+  background: #1565c0;
 }
 </style>
